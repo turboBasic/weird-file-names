@@ -16,3 +16,6 @@ PRINT_ALL_FILES: true
 
 # Linter configs
 SPELL_CSPELL_FILTER_REGEX_EXCLUDE: (\.gitignore|\.editorconfig)
+# src/ holds file names with shell metacharacters (glob-invalid "[", "$(...)");
+# lychee panics on them and they contain no links to check.
+SPELL_LYCHEE_FILTER_REGEX_EXCLUDE: ^src/
