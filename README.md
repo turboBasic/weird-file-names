@@ -3,7 +3,7 @@
 Creates a directory with weird file names for testing how your shell scripts and applications
 behave with such files.
 
-Files are installed into `~/.local/share/weird-file-names/` directory.
+Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory (`~/.local/share/weird-file-names/` when `XDG_DATA_HOME` is unset).
 
 ## Features
 
