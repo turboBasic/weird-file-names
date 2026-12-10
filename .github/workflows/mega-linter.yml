@@ -27,7 +27,7 @@ jobs:
       - name: Resolve MegaLinter image digest
         id: image
         run: |
-          echo "digest=$(docker buildx imagetools inspect ghcr.io/turbobasic/megalinter:v8 --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+          echo "digest=$(docker buildx imagetools inspect ghcr.io/oxsecurity/megalinter:v10.2.0 --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
       - name: Restore MegaLinter image cache
         uses: actions/cache@v4
         with:
@@ -38,8 +38,8 @@ jobs:
           if [ -f /tmp/megalinter-image.tar ]; then
             docker load -i /tmp/megalinter-image.tar
           else
-            docker pull ghcr.io/turbobasic/megalinter:v8
-            docker save -o /tmp/megalinter-image.tar ghcr.io/turbobasic/megalinter:v8
+            docker pull ghcr.io/oxsecurity/megalinter:v10.2.0
+            docker save -o /tmp/megalinter-image.tar ghcr.io/oxsecurity/megalinter:v10.2.0
           fi
       - name: Lint
         env:
@@ -51,7 +51,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:rw -v "$(pwd)":/tmp/lint:rw \
-              ghcr.io/turbobasic/megalinter:v8
+              ghcr.io/oxsecurity/megalinter:v10.2.0
 
       - name: Upload
         if: always()
