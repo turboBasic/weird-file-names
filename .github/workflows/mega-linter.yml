@@ -24,8 +24,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Pull
-        run: docker pull ghcr.io/turbobasic/megalinter:v8
+      - name: Resolve MegaLinter image digest
+        id: image
+        run: |
+          echo "digest=$(docker buildx imagetools inspect ghcr.io/turbobasic/megalinter:v8 --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+      - name: Restore MegaLinter image cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/megalinter-image.tar
+          key: megalinter-image-${{ steps.image.outputs.digest }}
+      - name: Load or pull MegaLinter image
+        run: |
+          if [ -f /tmp/megalinter-image.tar ]; then
+            docker load -i /tmp/megalinter-image.tar
+          else
+            docker pull ghcr.io/turbobasic/megalinter:v8
+            docker save -o /tmp/megalinter-image.tar ghcr.io/turbobasic/megalinter:v8
+          fi
       - name: Lint
         env:
           # Validates all source when push on main, else just the git diff with
