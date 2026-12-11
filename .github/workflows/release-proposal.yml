@@ -98,16 +98,20 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ steps.guard.outputs.version }}
         run: |
+          number="$(gh pr list --head release/next --state open --json number --jq '.[0].number // ""')"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           gh auth setup-git
           git switch -C release/next
           git add CHANGELOG.md
-          git commit -m "chore(release): propose v$VERSION"
+          if [[ -n "$number" ]]; then
+            git commit -m "chore(release): prepare v$VERSION (#$number)"
+          else
+            git commit -m "chore(release): prepare v$VERSION"
+          fi
           git push --force origin release/next
 
-          number="$(gh pr list --head release/next --state open --json number --jq '.[0].number // ""')"
-          title="chore(release): propose v$VERSION"
+          title="chore(release): prepare v$VERSION"
           body="Review the generated changelog, then approve to release v$VERSION."
           body+=" The proposal will merge automatically after approval and required checks pass."
           body+=" Its merge creates the annotated tag and GitHub Release."
@@ -116,5 +120,7 @@ jobs:
           else
             gh pr create --base main --head release/next --title "$title" --body "$body"
             number="$(gh pr list --head release/next --state open --json number --jq '.[0].number')"
+            git commit --amend -m "chore(release): prepare v$VERSION (#$number)"
+            git push --force origin release/next
           fi
           gh pr merge --auto --squash "$number"

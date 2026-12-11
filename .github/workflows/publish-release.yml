@@ -4,12 +4,20 @@ on:
   pull_request:
     types: [closed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      merge-sha:
+        description: The main commit containing the release changelog entry
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
   publish:
-    if: github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'release/next'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'release/next')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -24,7 +32,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ inputs['merge-sha'] || github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
           token: ${{ steps.token.outputs.token }}
           persist-credentials: false
@@ -33,15 +41,25 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           GH_REPO: ${{ github.repository }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          MERGE_SHA: ${{ inputs['merge-sha'] || github.event.pull_request.merge_commit_sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           set -euo pipefail
-          [[ "$PR_TITLE" =~ ^chore\(release\):\ propose\ v([0-9]+\.[0-9]+\.[0-9]+)$ ]]
-          version="${BASH_REMATCH[1]}"
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$MERGE_SHA" =~ ^[0-9a-f]{40}$ ]]
+            version="$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -n 1)"
+            [[ -n "$version" ]]
+          else
+            [[ "$PR_TITLE" =~ ^chore\(release\):\ (prepare|propose)\ v([0-9]+\.[0-9]+\.[0-9]+)$ ]]
+            version="${BASH_REMATCH[2]}"
+          fi
           tag="v$version"
           changelog_version="$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -n 1)"
           [[ "$changelog_version" == "$version" ]]
+          git fetch origin +refs/heads/main:refs/remotes/origin/main --quiet
+          git merge-base --is-ancestor "$MERGE_SHA" origin/main
+          [[ "$(git rev-parse HEAD)" == "$MERGE_SHA" ]]
 
           if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null 2>&1; then
             git fetch origin "$tag" --quiet
