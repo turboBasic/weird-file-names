@@ -50,7 +50,7 @@ jobs:
           class WeirdFileNames < Formula
             desc "Create test fixtures with unusual file names"
             homepage "https://github.com/turboBasic/weird-file-names"
-            url "https://github.com/turboBasic/weird-file-names/archive/refs/tags/v#{version}.tar.gz"
+            url "https://github.com/turboBasic/weird-file-names/archive/refs/tags/v@VERSION@.tar.gz"
             version "@VERSION@"
             sha256 "@SHA256@"
             license "MIT"
