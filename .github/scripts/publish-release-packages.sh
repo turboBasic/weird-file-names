@@ -38,16 +38,16 @@ main() {
 
 build_deb() {
   local repo_root="$1" package_root="$2" package="$3" version="$4"
-  mkdir -p "$package_root/DEBIAN" "$package_root/usr/bin" "$package_root/usr/share/weird-file-names"
+  mkdir -p "$package_root/DEBIAN" "$package_root/usr/bin" "$package_root/usr/share"
   install -m 755 "$repo_root/bin/weird-file-names" "$package_root/usr/bin/weird-file-names"
-  cp -a "$repo_root/src/." "$package_root/usr/share/weird-file-names/"
+  tar -C "$repo_root" -czf "$package_root/usr/share/weird-file-names.tar.gz" src
   cat > "$package_root/DEBIAN/control" <<EOF
 Package: weird-file-names
 Version: $version
 Section: misc
 Priority: optional
 Architecture: all
-Depends: bash, coreutils, findutils
+Depends: bash, coreutils, findutils, tar
 Maintainer: turboBasic <andrii7melnyk@proton.me>
 Description: Unusual file names for testing shell scripts and applications
   Installs a command to copy the fixtures into a destination directory.
@@ -70,8 +70,10 @@ smoke_check_deb() {
 build_rpm() {
   local package_root="$1" run_temp="$2" version="$3"
   local topdir="$run_temp/rpmbuild" source="$run_temp/weird-file-names-$version"
-  sudo apt-get update
-  sudo apt-get install --yes rpm
+  if ! command -v rpmbuild >/dev/null 2>&1; then
+    sudo apt-get update
+    sudo apt-get install --yes rpm
+  fi
   mkdir -p "$topdir/BUILD" "$topdir/BUILDROOT" "$topdir/RPMS" \
     "$topdir/SOURCES" "$topdir/SPECS" "$topdir/SRPMS" "$source/usr"
   cp -a "$package_root/usr/." "$source/usr/"
@@ -83,7 +85,7 @@ Release: 1
 Summary: Unusual file names for testing shell scripts and applications
 License: MIT
 BuildArch: noarch
-Requires: bash, coreutils, findutils
+Requires: bash, coreutils, findutils, tar
 Source0: weird-file-names-$version.tar.gz
 
 %description
@@ -93,13 +95,13 @@ Installs a command to copy unusual file name fixtures into a destination directo
 %setup -q
 
 %install
-mkdir -p %{buildroot}/usr/bin %{buildroot}/usr/share/weird-file-names
+mkdir -p %{buildroot}/usr/bin %{buildroot}/usr/share
 install -m 755 usr/bin/weird-file-names %{buildroot}/usr/bin/weird-file-names
-cp -a usr/share/weird-file-names/. %{buildroot}/usr/share/weird-file-names/
+install -m 644 usr/share/weird-file-names.tar.gz %{buildroot}/usr/share/weird-file-names.tar.gz
 
 %files
 /usr/bin/weird-file-names
-/usr/share/weird-file-names
+/usr/share/weird-file-names.tar.gz
 EOF
   rpmbuild --define "_topdir $topdir" -bb "$topdir/SPECS/weird-file-names.spec"
 }
@@ -109,7 +111,7 @@ smoke_check_rpm() {
   local root="$run_temp/rpm-root" destination="$run_temp/rpm-smoke"
   mkdir -p "$root"
   sudo rpm --root "$root" --initdb
-  sudo rpm --root "$root" --nodeps --install "$package"
+  sudo rpm --root "$root" --nosignature --nodeps --install "$package"
   [[ "$(sudo rpm --root "$root" -q --qf '%{ARCH}' weird-file-names)" == noarch ]]
   "$root/usr/bin/weird-file-names" "$destination"
   [[ -f "$destination/$newline_filename" ]]

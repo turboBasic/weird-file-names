@@ -10,26 +10,27 @@ dictionaries:
   - softwareTerms
 words:
   - Andrii
+  - buildroot
   - buildx
   - commitizen
   - editorconfig
   - endfor
+  - findutils
   - jactionlint
   - lychee
   - lycheeverse
   - Melnyk
   - metacharacters
   - mise
-  - buildroot
-  - findutils
-  - nodeps
   - noarch
+  - nodeps
+  - nosignature
   - orhun
   - pipx
   - prek
+  - retag
   - rpmbuild
   - rpms
-  - retag
   - scription
   - srpms
   - striptags

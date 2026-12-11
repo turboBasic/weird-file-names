@@ -13,17 +13,35 @@ main() {
         return 2
     fi
 
-    local script_dir data_dir destination source relative_path target
+    local script_dir data_dir destination archive
     script_dir="$(resolve_script_dir "${BASH_SOURCE[0]}")"
-    if [[ -d "$script_dir/../share/weird-file-names" ]]; then
-        data_dir="$script_dir/../share/weird-file-names"
-    else
-        data_dir="$script_dir/../src"
-    fi
+    archive="$script_dir/../share/weird-file-names.tar.gz"
     destination="${1:-./weird-file-names}"
     [[ "$destination" == -* ]] && destination="./$destination"
-
     mkdir -p "$destination"
+
+    if [[ -f "$archive" ]]; then
+        copy_archive_fixtures "$archive" "$destination"
+    else
+        if [[ -d "$script_dir/../share/weird-file-names" ]]; then
+            data_dir="$script_dir/../share/weird-file-names"
+        else
+            data_dir="$script_dir/../src"
+        fi
+        copy_fixtures "$data_dir" "$destination"
+    fi
+}
+
+copy_archive_fixtures() (
+    local archive="$1" destination="$2" temp_dir
+    temp_dir="$(mktemp -d)"
+    trap 'rm -rf -- "$temp_dir"' EXIT
+    tar -xzf "$archive" -C "$temp_dir"
+    copy_fixtures "$temp_dir/src" "$destination"
+)
+
+copy_fixtures() {
+    local data_dir="$1" destination="$2" source relative_path target
     while IFS= read -r -d '' source; do
         relative_path="${source#"$data_dir"/}"
         target="$destination/$relative_path"
