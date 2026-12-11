@@ -55,6 +55,14 @@ Download `weird-file-names_<version>_all.deb` from the [latest release][releases
 sudo apt install ./weird-file-names_<version>_all.deb
 ```
 
+### Fedora, RHEL, CentOS
+
+Download `weird-file-names-<version>-1.noarch.rpm` from the [latest release][releases], then install it with:
+
+```bash
+sudo dnf install ./weird-file-names-<version>-1.noarch.rpm
+```
+
 ### Shell installer (macOS and Linux)
 
 Run this on macOS or Linux, including Ubuntu and RHEL:
@@ -76,14 +84,6 @@ wsl --install -d Ubuntu
 
 In the Ubuntu terminal, use the [Debian package](#ubuntu-debian) or the
 [shell installer](#shell-installer-macos-and-linux).
-
-### Fedora, RHEL, CentOS
-
-Download `weird-file-names-<version>-1.noarch.rpm` from the [latest release][releases], then install it with:
-
-```bash
-sudo dnf install ./weird-file-names-<version>-1.noarch.rpm
-```
 
 ## Usage
 
