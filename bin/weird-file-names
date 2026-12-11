@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copy the weird file names test data into a directory.
-# This executable is intended for Homebrew distribution only.
+# This executable is distributed through Homebrew, Debian, and RPM packages.
 # Usage: weird-file-names [DESTINATION]
 # Default destination: ./weird-file-names/
 # Example: weird-file-names ~/tmp/test-data

@@ -79,6 +79,8 @@ jobs:
               found && /^## \[/ { exit }
               found { print }' CHANGELOG.md > "$notes"
           [[ -s "$notes" ]]
+
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --title "$tag" --notes-file "$notes"
           fi
+          .github/scripts/publish-release-packages.sh "$tag"
