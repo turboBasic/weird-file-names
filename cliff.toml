@@ -32,6 +32,7 @@ filter_unconventional = false
 protect_breaking_commits = true
 commit_parsers = [
   { body = ".*BREAKING CHANGE:.*", group = "Breaking Changes" },
+  { footer = "^Changelog: skip$", skip = true },
   { message = "^(chore|ci|docs|style|test|build)(\\([^)]*\\))?!?:", skip = true },
   { message = "^feat", group = "Added" },
   { message = "^fix", group = "Fixed" },
