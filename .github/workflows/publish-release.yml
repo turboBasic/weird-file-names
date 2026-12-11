@@ -1,0 +1,64 @@
+name: publish release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'release/next'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          token: ${{ steps.token.outputs.token }}
+          persist-credentials: false
+
+      - name: Create the annotated tag and publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_TITLE" =~ ^chore\(release\):\ propose\ v([0-9]+\.[0-9]+\.[0-9]+)$ ]]
+          version="${BASH_REMATCH[1]}"
+          tag="v$version"
+          changelog_version="$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -n 1)"
+          [[ "$changelog_version" == "$version" ]]
+
+          if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null 2>&1; then
+            git fetch origin "$tag" --quiet
+            [[ "$(git rev-parse "$tag^{commit}")" == "$MERGE_SHA" ]]
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag --annotate "$tag" --message "Release $tag" "$MERGE_SHA"
+            git push origin "refs/tags/$tag"
+          fi
+
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v version="$version" \
+            '$0 == "## [" version "]" || index($0, "## [" version "] - ") == 1 { found=1; next }
+              found && /^## \[/ { exit }
+              found { print }' CHANGELOG.md > "$notes"
+          [[ -s "$notes" ]]
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "$tag" --notes-file "$notes"
+          fi

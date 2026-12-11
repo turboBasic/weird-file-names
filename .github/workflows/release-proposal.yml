@@ -108,10 +108,13 @@ jobs:
 
           number="$(gh pr list --head release/next --state open --json number --jq '.[0].number // ""')"
           title="chore(release): propose v$VERSION"
-          body="Review the generated changelog, then merge to approve v$VERSION."
-          body+=" After merge, create an annotated v$VERSION tag on main and publish its GitHub Release."
+          body="Review the generated changelog, then approve to release v$VERSION."
+          body+=" The proposal will merge automatically after approval and required checks pass."
+          body+=" Its merge creates the annotated tag and GitHub Release."
           if [[ -n "$number" ]]; then
             gh pr edit "$number" --title "$title" --body "$body"
           else
             gh pr create --base main --head release/next --title "$title" --body "$body"
+            number="$(gh pr list --head release/next --state open --json number --jq '.[0].number')"
           fi
+          gh pr merge --auto --squash "$number"
