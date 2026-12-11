@@ -35,3 +35,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - README link to the file `bracket [ open.txt` renders correctly; brackets in link text are escaped.
+
+[1.0.0]: https://github.com/turboBasic/weird-file-names/releases/tag/v1.0.0
