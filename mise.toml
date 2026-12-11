@@ -14,6 +14,7 @@ node = "26.14.0"
 prek = "0.6.0"
 # jactionlint runs shellcheck over every `run:` block when it is on PATH and skips that analysis otherwise.
 shellcheck = "0.12.0"
+uv = "0.13.13"
 
 [tasks.setup]
 description = "Install the Git hooks (pre-commit and commit-msg)"
