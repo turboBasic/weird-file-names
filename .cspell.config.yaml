@@ -20,12 +20,21 @@ words:
   - Melnyk
   - metacharacters
   - mise
+  - buildroot
+  - findutils
+  - nodeps
+  - noarch
   - orhun
   - pipx
   - prek
+  - rpmbuild
+  - rpms
   - retag
+  - scription
+  - srpms
   - striptags
   - testpath
+  - topdir
   - zizmor
   - zizmorcore
 ignoreRegExpList:

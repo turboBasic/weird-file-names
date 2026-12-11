@@ -47,7 +47,27 @@ Once the Homebrew formula is published, install it with:
 brew install turboBasic/tap/weird-file-names
 ```
 
-Then copy the test files into a directory with:
+### Ubuntu (.deb)
+
+Download `weird-file-names_<version>_all.deb` from the [latest release][releases], then install it with:
+
+```bash
+sudo apt install ./weird-file-names_<version>_all.deb
+```
+
+This installs the `weird-file-names` command and its fixtures.
+
+### Fedora, RHEL, CentOS (.rpm)
+
+Download `weird-file-names-<version>-1.noarch.rpm` from the [latest release][releases], then install it with:
+
+```bash
+sudo dnf install ./weird-file-names-<version>-1.noarch.rpm
+```
+
+This installs the `weird-file-names` command and its fixtures.
+
+After installing, copy the test files into a directory with:
 
 ```bash
 weird-file-names [PATH]
@@ -80,3 +100,4 @@ make
 [file<br>with<br>new lines.txt]: src/file%0Awith%0Anew%20lines.txt
 [license]: LICENSE
 [license-badge]: https://img.shields.io/badge/license-MIT-blue.svg
+[releases]: https://github.com/turboBasic/weird-file-names/releases/latest
