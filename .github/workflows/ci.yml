@@ -52,13 +52,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      # cspell:ignore winget
-      - name: Install WSL
-        shell: powershell
-        run: |
-          winget install --id Microsoft.WSL --exact --accept-source-agreements --accept-package-agreements --silent
-          if (-not $?) { throw 'WSL installation failed' }
-
       - name: Install Ubuntu 26.04 in WSL
         shell: powershell
         run: |
