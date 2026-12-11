@@ -24,11 +24,6 @@
       "enabled": false
     },
     {
-      "description": "Renovate's sandbox has no uv, so pipx pins are bumped by hand with mise lock.",
-      "matchDepNames": ["pipx:commitizen", "pipx:yamllint"],
-      "enabled": false
-    },
-    {
       "description": "Keep the jactionlint pin unprefixed while its upstream GitHub tags carry a leading v.",
       "matchManagers": ["mise"],
       "matchDepNames": ["jactionlint"],
