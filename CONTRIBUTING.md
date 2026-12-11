@@ -24,3 +24,8 @@
 - Use [Conventional Commits](https://www.conventionalcommits.org).
 - Squash-merge with the PR number in the subject, for example `feat: add files (#4)`.
 - Add yourself to `AUTHORS.md`.
+
+## Releases
+
+- Add the release section to `CHANGELOG.md` in the release PR, and tag the merge commit on `main`
+    as `vX.Y.Z` with an annotated tag. Publish the GitHub release from that tag.
