@@ -39,15 +39,15 @@ Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory
 
 ## Installation
 
-### End users (Homebrew)
+Install the `weird-file-names` command and its fixtures:
 
-Once the Homebrew formula is published, install it with:
+### macOS
 
 ```bash
 brew install turboBasic/tap/weird-file-names
 ```
 
-### Ubuntu (.deb)
+### Ubuntu, Debian
 
 Download `weird-file-names_<version>_all.deb` from the [latest release][releases], then install it with:
 
@@ -55,9 +55,7 @@ Download `weird-file-names_<version>_all.deb` from the [latest release][releases
 sudo apt install ./weird-file-names_<version>_all.deb
 ```
 
-This installs the `weird-file-names` command and its fixtures.
-
-### Fedora, RHEL, CentOS (.rpm)
+### Fedora, RHEL, CentOS
 
 Download `weird-file-names-<version>-1.noarch.rpm` from the [latest release][releases], then install it with:
 
@@ -65,9 +63,9 @@ Download `weird-file-names-<version>-1.noarch.rpm` from the [latest release][rel
 sudo dnf install ./weird-file-names-<version>-1.noarch.rpm
 ```
 
-This installs the `weird-file-names` command and its fixtures.
+## Usage
 
-After installing, copy the test files into a directory with:
+After installing, deploy weird files into a directory with:
 
 ```bash
 weird-file-names [PATH]
@@ -75,10 +73,10 @@ weird-file-names [PATH]
 
 If `PATH` is omitted, files go into `./weird-file-names/`. Existing files are left untouched.
 
-### Developers
+## Development
 
-Install the files into `$XDG_DATA_HOME/weird-file-names/` (or `~/.local/share/weird-file-names/` if
-`XDG_DATA_HOME` is unset) with:
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed development setup and checks. If you just want to clone
+and use the files, the following command installs weird files into `~/.local/share/weird-file-names/`:
 
 ```bash
 make

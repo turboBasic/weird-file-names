@@ -12,8 +12,9 @@
 
 ## Checks
 
-- `make install` copies `src/` to `$XDG_DATA_HOME/weird-file-names`. To try it without touching your
-    home directory: `XDG_DATA_HOME=<scratch dir> make install`.
+- `make` (or `make install`) copies `src/` to `$XDG_DATA_HOME/weird-file-names` (or
+    `~/.local/share/weird-file-names/` if `XDG_DATA_HOME` is unset). To try it without touching your
+    home directory: `XDG_DATA_HOME=<scratch dir> make`.
 - Run `mise run lint` before you push. It runs the same hooks as CI, and `src/` is excluded from all
     of them. `mise run fmt` fixes Markdown.
 - Enable the Git hooks once with `mise run setup`; they then run on every commit.
