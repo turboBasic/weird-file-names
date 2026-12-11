@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - Generate valid release changelog
+- Preserve existing fixtures across platforms (#25)
 
 ## [1.0.0] - 2026-12-11
 
