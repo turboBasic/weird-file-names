@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-11
+
+### Fixed
+
+- Preserve existing fixtures across platforms (#25)
+
 ## [1.1.0] - 2026-12-11
 
 ### Added
@@ -51,3 +57,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 [1.0.0]: https://github.com/turboBasic/weird-file-names/releases/tag/v1.0.0
 [1.1.0]: https://github.com/turboBasic/weird-file-names/releases/tag/v1.1.0
+[1.1.1]: https://github.com/turboBasic/weird-file-names/releases/tag/v1.1.1
