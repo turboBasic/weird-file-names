@@ -22,6 +22,7 @@
 ## Commits and merges
 
 - Use [Conventional Commits](https://www.conventionalcommits.org).
+- Add `Changelog: skip` as a commit footer to omit an otherwise included commit from `CHANGELOG.md`.
 - Squash-merge with the PR number in the subject, for example `feat: add files (#4)`.
 - Add yourself to `AUTHORS.md`.
 
