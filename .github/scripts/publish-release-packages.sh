@@ -29,7 +29,7 @@ main() {
   deb_package="$run_temp/weird-file-names_${version}_all.deb"
   rpm_package="$run_temp/rpmbuild/RPMS/noarch/weird-file-names-$version-1.noarch.rpm"
 
-  build_deb "$repo_root" "$package_root" "$deb_package" "$version"
+  build_deb "$repo_root" "$deb_package" "$version"
   smoke_check_deb "$deb_package" "$run_temp"
   build_rpm "$package_root" "$run_temp" "$version"
   smoke_check_rpm "$rpm_package" "$run_temp"
@@ -37,22 +37,8 @@ main() {
 }
 
 build_deb() {
-  local repo_root="$1" package_root="$2" package="$3" version="$4"
-  mkdir -p "$package_root/DEBIAN" "$package_root/usr/bin" "$package_root/usr/share"
-  install -m 755 "$repo_root/bin/weird-file-names" "$package_root/usr/bin/weird-file-names"
-  tar -C "$repo_root" -czf "$package_root/usr/share/weird-file-names.tar.gz" src
-  cat > "$package_root/DEBIAN/control" <<EOF
-Package: weird-file-names
-Version: $version
-Section: misc
-Priority: optional
-Architecture: all
-Depends: bash, coreutils, findutils, tar
-Maintainer: turboBasic <andrii7melnyk@proton.me>
-Description: Unusual file names for testing shell scripts and applications
-  Installs a command to copy the fixtures into a destination directory.
-EOF
-  dpkg-deb --build --root-owner-group "$package_root" "$package"
+  local repo_root="$1" package="$2" version="$3"
+  "$repo_root/.github/scripts/build-deb-package.sh" "$version" "$package"
   [[ "$(dpkg-deb --field "$package" Architecture)" == all ]]
 }
 

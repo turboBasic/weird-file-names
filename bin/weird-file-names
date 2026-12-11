@@ -13,9 +13,10 @@ main() {
         return 2
     fi
 
-    local script_dir data_dir destination archive
+    local script_dir data_dir destination archive data_home
     script_dir="$(resolve_script_dir "${BASH_SOURCE[0]}")"
     archive="$script_dir/../share/weird-file-names.tar.gz"
+    data_home="${XDG_DATA_HOME:-$HOME/.local/share}/weird-file-names"
     destination="${1:-./weird-file-names}"
     [[ "$destination" == -* ]] && destination="./$destination"
     mkdir -p "$destination"
@@ -25,6 +26,10 @@ main() {
     else
         if [[ -d "$script_dir/../share/weird-file-names" ]]; then
             data_dir="$script_dir/../share/weird-file-names"
+        elif [[ -d "$script_dir/../src" && -f "$script_dir/../README.md" ]]; then
+            data_dir="$script_dir/../src"
+        elif [[ -d "$data_home" ]]; then
+            data_dir="$data_home"
         else
             data_dir="$script_dir/../src"
         fi
