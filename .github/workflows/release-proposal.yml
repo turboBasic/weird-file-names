@@ -1,0 +1,117 @@
+name: release proposal
+
+on:
+  workflow_call:
+    inputs:
+      commit-sha:
+        description: The main commit that passed CI and needs a release proposal refresh.
+        required: true
+        type: string
+    secrets:
+      release-app-client-id:
+        required: true
+      release-app-private-key:
+        required: true
+
+concurrency:
+  group: release-proposal-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.release-app-client-id }}
+          private-key: ${{ secrets.release-app-private-key }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit-sha }}
+          fetch-depth: 0
+          token: ${{ steps.token.outputs.token }}
+          persist-credentials: false
+
+      - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          args: --unreleased
+        env:
+          GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+
+      - name: Add git-cliff to PATH
+        run: echo "$RUNNER_TEMP/git-cliff/bin" >> "$GITHUB_PATH"
+
+      - name: Skip stale or already-proposed history
+        id: guard
+        env:
+          WORKFLOW_SHA: ${{ inputs.commit-sha }}
+        run: |
+          git fetch origin main --tags
+          if [[ "$(git rev-parse origin/main)" != "$WORKFLOW_SHA" ]]; then
+            echo "::notice::A newer main commit has already landed; its CI run will prepare the proposal"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          latest_tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*')"
+          latest_version="${latest_tag#v}"
+          changelog_version="$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -n 1)"
+          if [[ "$changelog_version" != "$latest_version" ]]; then
+            echo "::notice::The changelog contains an untagged release proposal."
+            echo "::notice::Publish that version before proposing another."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          version="$(git cliff --bumped-version)"
+          version="${version#v}"
+          if [[ "$version" == "$latest_version" ]]; then
+            echo "::notice::No Conventional Commit requires a release"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Generate the release changelog entry
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          git cliff --unreleased --tag "v$VERSION" --prepend CHANGELOG.md
+          printf '\n[%s]: https://github.com/turboBasic/weird-file-names/releases/tag/v%s\n' \
+            "$VERSION" "$VERSION" >> CHANGELOG.md
+
+      - name: Commit and refresh the proposal branch
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          git switch -C release/next
+          git add CHANGELOG.md
+          git commit -m "chore(release): propose v$VERSION"
+          git push --force origin release/next
+
+          number="$(gh pr list --head release/next --state open --json number --jq '.[0].number // ""')"
+          title="chore(release): propose v$VERSION"
+          body="Review the generated changelog, then merge to approve v$VERSION."
+          body+=" After merge, create an annotated v$VERSION tag on main and publish its GitHub Release."
+          if [[ -n "$number" ]]; then
+            gh pr edit "$number" --title "$title" --body "$body"
+          else
+            gh pr create --base main --head release/next --title "$title" --body "$body"
+          fi

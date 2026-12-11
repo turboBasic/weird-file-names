@@ -21,6 +21,10 @@ words:
   - mise
   - pipx
   - prek
+  - endfor
+  - orhun
+  - striptags
+  - testpath
   - zizmor
   - zizmorcore
 ignoreRegExpList:

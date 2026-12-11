@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Copy the weird file names test data into a directory.
+# This executable is intended for Homebrew distribution only.
+# Usage: weird-file-names [DESTINATION]
+# Default destination: ./weird-file-names/
+# Example: weird-file-names ~/tmp/test-data
+
+set -euo pipefail
+
+main() {
+    if (( $# > 1 )); then
+        echo "Usage: weird-file-names [DESTINATION]" >&2
+        return 2
+    fi
+
+    local script_dir data_dir destination
+    script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    if [[ -d "$script_dir/../share/weird-file-names" ]]; then
+        data_dir="$script_dir/../share/weird-file-names"
+    else
+        data_dir="$script_dir/../src"
+    fi
+    destination="${1:-./weird-file-names}"
+    [[ "$destination" == -* ]] && destination="./$destination"
+
+    mkdir -p "$destination"
+    cp -nR "$data_dir/." "$destination/"
+}
+
+main "$@"

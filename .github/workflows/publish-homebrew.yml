@@ -1,0 +1,136 @@
+name: publish Homebrew formula
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: homebrew-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.formula.outputs.version }}
+      formula: ${{ steps.formula.outputs.formula }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: formula
+        name: Hash the tagged source archive and render the formula
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$(git cat-file -t "refs/tags/$RELEASE_TAG")" == tag ]]
+          git fetch origin main --quiet
+          git merge-base --is-ancestor "$(git rev-list -n 1 "$RELEASE_TAG")" origin/main
+          version="${RELEASE_TAG#v}"
+          archive_url="https://github.com/$REPOSITORY/archive/refs/tags/$RELEASE_TAG.tar.gz"
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/source.tar.gz" "$archive_url"
+          sha256="$(shasum -a 256 "$RUNNER_TEMP/source.tar.gz" | cut -d ' ' -f 1)"
+          formula="$(sed -e "s/@VERSION@/$version/g" -e "s/@SHA256@/$sha256/g" <<'RUBY'
+          class WeirdFileNames < Formula
+            desc "Create test fixtures with unusual file names"
+            homepage "https://github.com/turboBasic/weird-file-names"
+            url "https://github.com/turboBasic/weird-file-names/archive/refs/tags/v#{version}.tar.gz"
+            version "@VERSION@"
+            sha256 "@SHA256@"
+            license "MIT"
+
+            def install
+              bin.install "bin/weird-file-names"
+              (share/"weird-file-names").install Dir["src/*"]
+            end
+
+            test do
+              destination = testpath/"fixtures"
+              system bin/"weird-file-names", destination
+              assert_path_exists destination/"normal_file.txt"
+              assert_path_exists destination/"file\nwith\nnew lines.txt"
+
+              (destination/"normal_file.txt").write("keep this file")
+              system bin/"weird-file-names", destination
+              assert_equal "keep this file", (destination/"normal_file.txt").read
+            end
+          end
+          RUBY
+          )"
+          {
+            printf 'version=%s\n' "$version"
+            printf 'formula<<FORMULA\n%s\nFORMULA\n' "$formula"
+          } >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@d482da0e602890d3160aade42e72c8556103bf04 # 2026.10.26.1
+        with:
+          core: false
+          cask: false
+
+      - name: Install and test the rendered formula
+        env:
+          FORMULA: ${{ needs.prepare.outputs.formula }}
+        run: |
+          formula="$RUNNER_TEMP/weird-file-names.rb"
+          printf '%s\n' "$FORMULA" > "$formula"
+          brew install --build-from-source "$formula"
+          brew test weird-file-names
+
+  publish:
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: turboBasic
+          repositories: homebrew-tap
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turboBasic/homebrew-tap
+          ref: main
+          path: tap
+          token: ${{ steps.token.outputs.token }}
+          persist-credentials: false
+
+      - name: Update the tap formula
+        env:
+          FORMULA: ${{ needs.prepare.outputs.formula }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          gh auth setup-git
+          mkdir -p tap/Formula
+          printf '%s\n' "$FORMULA" > tap/Formula/weird-file-names.rb
+          git -C tap config user.name 'github-actions[bot]'
+          git -C tap config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C tap add Formula/weird-file-names.rb
+          if git -C tap diff --cached --quiet; then
+            echo "Formula is already current"
+            exit 0
+          fi
+          git -C tap commit -m "chore: update weird-file-names to v$VERSION"
+          git -C tap push origin HEAD:main

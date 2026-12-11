@@ -39,6 +39,27 @@ Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory
 
 ## Installation
 
+### End users (Homebrew)
+
+Once the Homebrew formula is published, install it with:
+
+```bash
+brew install turboBasic/tap/weird-file-names
+```
+
+Then copy the test files into a directory with:
+
+```bash
+weird-file-names [PATH]
+```
+
+If `PATH` is omitted, files go into `./weird-file-names/`. Existing files are left untouched.
+
+### Developers
+
+Install the files into `$XDG_DATA_HOME/weird-file-names/` (or `~/.local/share/weird-file-names/` if
+`XDG_DATA_HOME` is unset) with:
+
 ```bash
 make
 ```
