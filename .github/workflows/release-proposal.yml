@@ -88,7 +88,7 @@ jobs:
           VERSION: ${{ steps.guard.outputs.version }}
         run: |
           git cliff --unreleased --tag "v$VERSION" --prepend CHANGELOG.md
-          printf '\n[%s]: https://github.com/turboBasic/weird-file-names/releases/tag/v%s\n' \
+          printf '[%s]: https://github.com/turboBasic/weird-file-names/releases/tag/v%s\n' \
             "$VERSION" "$VERSION" >> CHANGELOG.md
 
       - name: Commit and refresh the proposal branch
