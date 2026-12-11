@@ -13,16 +13,16 @@ words:
   - buildx
   - commitizen
   - editorconfig
+  - endfor
   - jactionlint
   - lychee
   - lycheeverse
   - Melnyk
   - metacharacters
   - mise
+  - orhun
   - pipx
   - prek
-  - endfor
-  - orhun
   - striptags
   - testpath
   - zizmor
