@@ -18,7 +18,7 @@ Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory (`~/.local
 - Files and dirs with Emojis: [dir with 💩 emoji/.file with emoji 💩 rc]
 - Files with shell special symbols in the name: [dollar $ sign.txt](src/dollar%20%24%20sign.txt),
   [paren ( open.txt](src/paren%20%28%20open.txt),
-  [bracket [ open.txt](src/bracket%20%5B%20open.txt),
+  [bracket \[ open.txt](src/bracket%20%5B%20open.txt),
   [brace { open.txt](src/brace%20%7B%20open.txt),
   [single ' quote.txt](src/single%20%27%20quote.txt),
   [double " quote.txt](src/double%20%22%20quote.txt),
