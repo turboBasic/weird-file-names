@@ -38,49 +38,11 @@ jobs:
           token: ${{ steps.token.outputs.token }}
           persist-credentials: false
 
-      - name: Create the annotated tag and publish the GitHub Release
+      - name: Publish the GitHub Release and packages
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
           MERGE_SHA: ${{ inputs['merge-sha'] || github.event.pull_request.merge_commit_sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          set -euo pipefail
-          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
-            [[ "$MERGE_SHA" =~ ^[0-9a-f]{40}$ ]]
-            version="$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -n 1)"
-            [[ -n "$version" ]]
-          else
-            [[ "$PR_TITLE" =~ ^chore\(release\):\ (prepare|propose)\ v([0-9]+\.[0-9]+\.[0-9]+)$ ]]
-            version="${BASH_REMATCH[2]}"
-          fi
-          tag="v$version"
-          changelog_version="$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' CHANGELOG.md | head -n 1)"
-          [[ "$changelog_version" == "$version" ]]
-          git fetch origin +refs/heads/main:refs/remotes/origin/main --quiet
-          git merge-base --is-ancestor "$MERGE_SHA" origin/main
-          [[ "$(git rev-parse HEAD)" == "$MERGE_SHA" ]]
-
-          if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null 2>&1; then
-            git fetch origin "$tag" --quiet
-            [[ "$(git rev-parse "$tag^{commit}")" == "$MERGE_SHA" ]]
-          else
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git tag --annotate "$tag" --message "Release $tag" "$MERGE_SHA"
-            gh auth setup-git
-            git push origin "refs/tags/$tag"
-          fi
-
-          notes="$RUNNER_TEMP/release-notes.md"
-          awk -v version="$version" \
-            '$0 == "## [" version "]" || index($0, "## [" version "] - ") == 1 { found=1; next }
-              found && /^## \[/ { exit }
-              found { print }' CHANGELOG.md > "$notes"
-          [[ -s "$notes" ]]
-
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --title "$tag" --notes-file "$notes"
-          fi
-          .github/scripts/publish-release-packages.sh "$tag"
+        run: .github/scripts/publish-release.sh
