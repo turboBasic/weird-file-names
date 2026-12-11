@@ -3,9 +3,15 @@ name: publish Homebrew formula
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: Published release tag to test and publish to the tap
+        required: true
+        type: string
 
 concurrency:
-  group: homebrew-${{ github.event.release.tag_name }}
+  group: homebrew-${{ inputs['release-tag'] || github.event.release.tag_name }}
   cancel-in-progress: false
 
 permissions:
@@ -13,7 +19,7 @@ permissions:
 
 jobs:
   prepare:
-    if: github.event.release.prerelease == false
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.formula.outputs.version }}
@@ -28,7 +34,7 @@ jobs:
       - id: formula
         name: Hash the tagged source archive and render the formula
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ inputs['release-tag'] || github.event.release.tag_name }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -90,10 +96,14 @@ jobs:
         env:
           FORMULA: ${{ needs.prepare.outputs.formula }}
         run: |
-          formula="$RUNNER_TEMP/weird-file-names.rb"
-          printf '%s\n' "$FORMULA" > "$formula"
+          tap=test/homebrew-ci-test
+          brew tap-new --no-git "$tap"
+          tap_path="$(brew --repository "$tap")"
+          mkdir -p "$tap_path/Formula"
+          printf '%s\n' "$FORMULA" > "$tap_path/Formula/weird-file-names.rb"
+          formula="$tap/weird-file-names"
           brew install --build-from-source "$formula"
-          brew test weird-file-names
+          brew test "$formula"
 
   publish:
     needs: [prepare, test]
