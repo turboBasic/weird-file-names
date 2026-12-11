@@ -27,5 +27,10 @@
 
 ## Releases
 
-- Add the release section to `CHANGELOG.md` in the release PR, and tag the merge commit on `main`
-    as `vX.Y.Z` with an annotated tag. Publish the GitHub release from that tag.
+- After CI passes on `main`, Actions opens or refreshes `release/next` with the `git-cliff` changelog
+    and SemVer bump inferred from Conventional Commits. Review and merge that proposal, then create
+    its annotated `vX.Y.Z` tag on `main` and publish the GitHub Release from that tag.
+- Publishing a GitHub Release tests the generated Homebrew formula on macOS and Linux, then updates
+    `turboBasic/homebrew-tap`. The `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY` secrets
+    must belong to a GitHub App installed on this repository and `turboBasic/homebrew-tap` with
+    Contents write access; proposal creation also needs Pull Requests write access here.

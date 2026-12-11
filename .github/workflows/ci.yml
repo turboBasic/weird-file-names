@@ -44,3 +44,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: mise run commits:range
+
+  release-proposal:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: ci
+    permissions:
+      contents: read
+    uses: $/.github/workflows/release-proposal.yml
+    with:
+      commit-sha: ${{ github.sha }}
+    secrets:
+      release-app-client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
