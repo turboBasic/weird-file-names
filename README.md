@@ -1,5 +1,9 @@
 # weird-file-names-💩
 
+[![License: MIT][license-badge]][license]
+
+<div align="center"> <img src="docs/images/logo.png" alt="weird-file-names-💩" width="640"> </div>
+
 Creates a directory with weird file names for testing how your shell scripts and applications
 behave with such files.
 
@@ -39,6 +43,12 @@ Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory
 make
 ```
 
+## License
+
+[MIT][license].
+
+<!-- Links -->
+
 [normal_file.txt]: src/normal_file.txt
 [a  bc.txt]: src/a%20%20bc.txt
 [dir  /  file&nbsp;&nbsp;]: src/dir%20%20/%20%20file%20%20
@@ -47,3 +57,5 @@ make
 [a  dir/b  dir/c   .txt]: src/a%20%20dir/b%20%20dir/c%20%20%20.txt
 [dir with 💩 emoji/.file with emoji 💩 rc]: src/dir%20with%20💩%20emoji/.file%20with%20emoji%20💩%20rc
 [file<br>with<br>new lines.txt]: src/file%0Awith%0Anew%20lines.txt
+[license]: LICENSE
+[license-badge]: https://img.shields.io/badge/license-MIT-blue.svg

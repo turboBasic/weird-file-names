@@ -1,10 +1,33 @@
 {
   "config": {
     "default": true,
-    "MD007": { "indent": 4 },
+    "MD007": {
+      "indent": 4
+    },
     "MD013": false,
-    "MD033": { "allowed_elements": ["br"] },
+    "MD033": {
+      "allowed_elements": [
+        "br"
+      ]
+    },
     "MD041": false
   },
-  "gitignore": true
+  "gitignore": true,
+  "overrides": [
+    {
+      "filter": [
+        "README.md"
+      ],
+      "config": {
+        "MD033": {
+          "allowed_elements": [
+            "br",
+            "div",
+            "img"
+          ]
+        }
+      },
+      "combine": "merge"
+    }
+  ]
 }
