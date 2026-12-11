@@ -14,7 +14,7 @@ main() {
     fi
 
     local script_dir data_dir destination source relative_path target
-    script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    script_dir="$(resolve_script_dir "${BASH_SOURCE[0]}")"
     if [[ -d "$script_dir/../share/weird-file-names" ]]; then
         data_dir="$script_dir/../share/weird-file-names"
     else
@@ -32,6 +32,20 @@ main() {
             cp -p "$source" "$target"
         fi
     done < <(find "$data_dir" -type f -print0)
+}
+
+resolve_script_dir() {
+    local script_path="$1" script_dir symlink
+    while [[ -L "$script_path" ]]; do
+        script_dir="$(cd -P "$(dirname "$script_path")" && pwd)"
+        symlink="$(readlink "$script_path")"
+        if [[ "$symlink" == /* ]]; then
+            script_path="$symlink"
+        else
+            script_path="$script_dir/$symlink"
+        fi
+    done
+    cd -P "$(dirname "$script_path")" && pwd
 }
 
 main "$@"
