@@ -76,7 +76,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install --yes dpkg
 
-            XDG_DATA_HOME="$HOME/installer-data" XDG_BIN_HOME="$HOME/installer-bin" bash install.sh
+            export XDG_DATA_HOME="$HOME/installer-data" XDG_BIN_HOME="$HOME/installer-bin"
+            bash install.sh
             destination="$(mktemp -d)"
             "$HOME/installer-bin/weird-file-names" "$destination"
             test -f "$destination/file
