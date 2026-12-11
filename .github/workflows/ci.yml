@@ -45,6 +45,51 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: mise run commits:range
 
+  wsl-deb:
+    name: install .deb in Ubuntu on WSL
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Install Ubuntu 26.04 in WSL
+        shell: powershell
+        run: |
+          wsl.exe --install Ubuntu-26.04 --web-download --no-launch
+          if (-not $?) { throw 'WSL distro installation failed' }
+          wsl.exe -d Ubuntu-26.04 -- echo 'Ubuntu 26.04 is ready'
+          if (-not $?) { throw 'WSL distro initialization failed' }
+
+      - uses: Ubuntu/WSL/.github/actions/wsl-checkout@c1984d32aea99733825250f86df5f9f6d7e284c3
+        with:
+          distro: Ubuntu-26.04
+          working-dir: ~/weird-file-names
+
+      - uses: Ubuntu/WSL/.github/actions/wsl-bash@c1984d32aea99733825250f86df5f9f6d7e284c3
+        with:
+          distro: Ubuntu-26.04
+          working-dir: ~/weird-file-names
+          exec: |
+            set -euo pipefail
+            sudo apt-get update
+            sudo apt-get install --yes dpkg
+
+            export XDG_DATA_HOME="$HOME/installer-data" XDG_BIN_HOME="$HOME/installer-bin"
+            bash install.sh
+            destination="$(mktemp -d)"
+            "$HOME/installer-bin/weird-file-names" "$destination"
+            test -f "$destination/file
+            with
+            new lines.txt"
+
+            .github/scripts/build-deb-package.sh 1.0.0 "$HOME/weird-file-names.deb"
+            sudo apt-get install --yes "$HOME/weird-file-names.deb"
+            destination="$(mktemp -d)"
+            weird-file-names "$destination"
+            test -f "$destination/file
+            with
+            new lines.txt"
+
   release-proposal:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: ci

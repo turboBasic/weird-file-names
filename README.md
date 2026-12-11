@@ -55,6 +55,23 @@ Download `weird-file-names_<version>_all.deb` from the [latest release][releases
 sudo apt install ./weird-file-names_<version>_all.deb
 ```
 
+### Windows (WSL)
+
+Install an Ubuntu distribution in WSL from PowerShell:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+In the Ubuntu terminal, install with the [Debian package](#ubuntu-debian) or run the user installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/turboBasic/weird-file-names/main/install.sh | bash
+```
+
+The installer puts the command in `$XDG_BIN_HOME` or `~/.local/bin/`, and the fixtures in
+`$XDG_DATA_HOME/weird-file-names/` or `~/.local/share/weird-file-names/`.
+
 ### Fedora, RHEL, CentOS
 
 Download `weird-file-names-<version>-1.noarch.rpm` from the [latest release][releases], then install it with:
