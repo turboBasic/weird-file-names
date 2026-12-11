@@ -1,0 +1,3 @@
+# jactionlint reads actionlint's config format and finds this file by itself.
+# `correctness` checks syntax and types only; security policy belongs to a separate audit (zizmor).
+profile: correctness

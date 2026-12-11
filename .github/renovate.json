@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "enabledManagers": ["github-actions", "mise", "pre-commit"],
+  "pre-commit": { "enabled": true },
+  "assignees": ["turboBasic"],
+  "schedule": ["every weekend"],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "One weekly pull request for minor and patch updates; majors stay separate for review.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "non-major updates",
+      "groupSlug": "non-major"
+    },
+    {
+      "description": "Mise owns .mise/locks/; mise.lock records their digests, so no other tool may edit them.",
+      "matchFileNames": [".mise/locks/**"],
+      "enabled": false
+    },
+    {
+      "description": "Keep the jactionlint pin unprefixed while its upstream GitHub tags carry a leading v.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["jactionlint"],
+      "extractVersion": "^v?(?<version>.*)$"
+    }
+  ],
+  "lockFileMaintenance": { "enabled": false }
+}

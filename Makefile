@@ -1,5 +1,7 @@
 SRC_DIR := src
-INSTALL_DIR := $(HOME)/.local/share/weird-file-names
+# XDG spec: an unset or empty XDG_DATA_HOME falls back to the default
+XDG_DATA_HOME := $(or $(XDG_DATA_HOME),$(HOME)/.local/share)
+INSTALL_DIR := $(XDG_DATA_HOME)/weird-file-names
 
 # Use only native versions on macOS as GNU utils are not installed on clean Mac
 FIND := /usr/bin/find

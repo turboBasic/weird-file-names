@@ -1,0 +1,12 @@
+# Renovate owns version updates (see renovate.json). Dependabot stays enabled for security
+# updates only: `open-pull-requests-limit: 0` stops version PRs, and security PRs ignore the limit.
+# Only ecosystems with an advisory feed are listed.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    open-pull-requests-limit: 0

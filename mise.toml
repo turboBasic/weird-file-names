@@ -1,0 +1,41 @@
+[settings]
+lockfile = true
+
+[tools]
+"aqua:lycheeverse/lychee" = "0.24.2"
+"aqua:zizmorcore/zizmor" = "1.33.1"
+"github:editorconfig-checker/editorconfig-checker" = "4.0.2"
+jactionlint = "2.7.1"
+node = "26.14.0"
+"npm:cspell" = "10.7.0"
+"npm:markdownlint-cli2" = "0.24.2"
+"pipx:commitizen" = { version = "4.20.1", python = "3.14" }
+"pipx:yamllint" = { version = "1.38.0", python = "3.14" }
+prek = "0.6.0"
+# jactionlint runs shellcheck over every `run:` block when it is on PATH and skips that analysis otherwise.
+shellcheck = "0.12.0"
+uv = "0.13.13"
+
+[tasks.setup]
+description = "Install the Git hooks (pre-commit and commit-msg)"
+run = "prek install --hook-command 'mise exec -- prek'"
+
+[tasks.fmt]
+description = "Format Markdown"
+run = "markdownlint-cli2 --fix"
+
+[tasks.lint]
+description = "Run all linters (prek, all files)"
+run = "prek run --all-files"
+
+[tasks."commits:title"]
+description = "Check a pull request title; CI passes it in PR_TITLE"
+run = 'cz check --message "${PR_TITLE:?set PR_TITLE}"'
+
+[tasks."commits:range"]
+description = "Check every commit message in a range; CI passes BASE_SHA and HEAD_SHA"
+run = 'cz check --rev-range "${BASE_SHA:?set BASE_SHA}..${HEAD_SHA:?set HEAD_SHA}"'
+
+[tasks.ci]
+description = "CI entry point: the same checks locally and in GitHub"
+depends = ["lint"]
