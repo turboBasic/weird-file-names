@@ -16,13 +16,13 @@ words:
   - jactionlint
   - lychee
   - lycheeverse
-  - pipx
-  - zizmorcore
-  - metacharacters
   - Melnyk
+  - metacharacters
   - mise
+  - pipx
   - prek
   - zizmor
+  - zizmorcore
 ignoreRegExpList:
   # URL percent-encoding in link targets, e.g. %0A in a newline file name
   - /%[0-9A-Fa-f]{2}/
