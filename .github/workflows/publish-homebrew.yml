@@ -102,7 +102,7 @@ jobs:
           mkdir -p "$tap_path/Formula"
           printf '%s\n' "$FORMULA" > "$tap_path/Formula/weird-file-names.rb"
           formula="$tap/weird-file-names"
-          brew install --build-from-source "$formula"
+          brew install "$formula"
           brew test "$formula"
 
   publish:

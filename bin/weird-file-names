@@ -13,7 +13,7 @@ main() {
         return 2
     fi
 
-    local script_dir data_dir destination
+    local script_dir data_dir destination source relative_path target
     script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     if [[ -d "$script_dir/../share/weird-file-names" ]]; then
         data_dir="$script_dir/../share/weird-file-names"
@@ -24,7 +24,14 @@ main() {
     [[ "$destination" == -* ]] && destination="./$destination"
 
     mkdir -p "$destination"
-    cp -nR "$data_dir/." "$destination/"
+    while IFS= read -r -d '' source; do
+        relative_path="${source#"$data_dir"/}"
+        target="$destination/$relative_path"
+        if [[ ! -e "$target" && ! -L "$target" ]]; then
+            mkdir -p "$(dirname "$target")"
+            cp -p "$source" "$target"
+        fi
+    done < <(find "$data_dir" -type f -print0)
 }
 
 main "$@"
