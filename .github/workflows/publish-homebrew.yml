@@ -46,35 +46,7 @@ jobs:
           archive_url="https://github.com/$REPOSITORY/archive/refs/tags/$RELEASE_TAG.tar.gz"
           curl --fail --location --silent --show-error --output "$RUNNER_TEMP/source.tar.gz" "$archive_url"
           sha256="$(shasum -a 256 "$RUNNER_TEMP/source.tar.gz" | cut -d ' ' -f 1)"
-          formula="$(sed -e "s/@VERSION@/$version/g" -e "s/@SHA256@/$sha256/g" <<'RUBY'
-          class WeirdFileNames < Formula
-            desc "Create test fixtures with unusual file names"
-            homepage "https://github.com/turboBasic/weird-file-names"
-            url "https://github.com/turboBasic/weird-file-names/archive/refs/tags/v@VERSION@.tar.gz"
-            version "@VERSION@"
-            sha256 "@SHA256@"
-            license "MIT"
-
-            def install
-              bin.install "bin/weird-file-names"
-              (share/"weird-file-names").install Dir["src/*"]
-            end
-
-            test do
-              executable = testpath/"weird-file-names"
-              executable.make_symlink bin/"weird-file-names"
-              destination = testpath/"fixtures"
-              system executable, destination
-              assert_path_exists destination/"normal_file.txt"
-              assert_path_exists destination/"file\nwith\nnew lines.txt"
-
-              File.write(destination/"normal_file.txt", "keep this file")
-              system executable, destination
-              assert_equal "keep this file", (destination/"normal_file.txt").read
-            end
-          end
-          RUBY
-          )"
+          formula="$(sed -e "s/@VERSION@/$version/g" -e "s/@SHA256@/$sha256/g" .github/scripts/homebrew-formula.rb)"
           {
             printf 'version=%s\n' "$version"
             printf 'formula<<FORMULA\n%s\nFORMULA\n' "$formula"
