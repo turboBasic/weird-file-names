@@ -19,6 +19,11 @@
       "groupSlug": "non-major"
     },
     {
+      "description": "Mise owns .mise/locks/; mise.lock records their digests, so no other tool may edit them.",
+      "matchFileNames": [".mise/locks/**"],
+      "enabled": false
+    },
+    {
       "description": "Renovate's sandbox has no uv, so pipx pins are bumped by hand with mise lock.",
       "matchDepNames": ["pipx:commitizen", "pipx:yamllint"],
       "enabled": false

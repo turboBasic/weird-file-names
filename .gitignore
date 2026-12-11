@@ -7,6 +7,3 @@
 
 # Secrets
 .env
-
-# mise-generated lock sidecars; mise.lock is the committed record
-/.mise/locks/
