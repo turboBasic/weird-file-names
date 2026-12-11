@@ -61,13 +61,15 @@ jobs:
             end
 
             test do
+              executable = testpath/"weird-file-names"
+              executable.make_symlink bin/"weird-file-names"
               destination = testpath/"fixtures"
-              system bin/"weird-file-names", destination
+              system executable, destination
               assert_path_exists destination/"normal_file.txt"
               assert_path_exists destination/"file\nwith\nnew lines.txt"
 
               File.write(destination/"normal_file.txt", "keep this file")
-              system bin/"weird-file-names", destination
+              system executable, destination
               assert_equal "keep this file", (destination/"normal_file.txt").read
             end
           end
