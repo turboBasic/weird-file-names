@@ -1,0 +1,1 @@
+exclude = ['^https://github\.com/turboBasic/weird-file-names/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+$']
