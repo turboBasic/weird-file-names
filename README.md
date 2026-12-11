@@ -3,7 +3,8 @@
 Creates a directory with weird file names for testing how your shell scripts and applications
 behave with such files.
 
-Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory (`~/.local/share/weird-file-names/` when `XDG_DATA_HOME` is unset).
+Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory
+(`~/.local/share/weird-file-names/` when `XDG_DATA_HOME` is unset).
 
 ## Features
 
@@ -17,17 +18,17 @@ Files are installed into `$XDG_DATA_HOME/weird-file-names/` directory (`~/.local
 (_even GitHub can't show it in the browser_ :relaxed:)
 - Files and dirs with Emojis: [dir with 💩 emoji/.file with emoji 💩 rc]
 - Files with shell special symbols in the name:
-  - [dollar $ sign.txt](src/dollar%20%24%20sign.txt)
-  - [paren ( open.txt](src/paren%20%28%20open.txt)
-  - [bracket \[ open.txt](src/bracket%20%5B%20open.txt)
-  - [brace { open.txt](src/brace%20%7B%20open.txt)
-  - [single ' quote.txt](src/single%20%27%20quote.txt)
-  - [double " quote.txt](src/double%20%22%20quote.txt)
-  - [bang ! mark.txt](src/bang%20%21%20mark.txt)
-  - [hash # sign.txt](src/hash%20%23%20sign.txt)
-  - [less < than.txt](src/less%20%3C%20than.txt)
-  - [greater > than.txt](src/greater%20%3E%20than.txt)
-  - [amp & sign.txt](src/amp%20%26%20sign.txt)
+    - [dollar $ sign.txt](src/dollar%20%24%20sign.txt)
+    - [paren ( open.txt](src/paren%20%28%20open.txt)
+    - [bracket \[ open.txt](src/bracket%20%5B%20open.txt)
+    - [brace { open.txt](src/brace%20%7B%20open.txt)
+    - [single ' quote.txt](src/single%20%27%20quote.txt)
+    - [double " quote.txt](src/double%20%22%20quote.txt)
+    - [bang ! mark.txt](src/bang%20%21%20mark.txt)
+    - [hash # sign.txt](src/hash%20%23%20sign.txt)
+    - [less < than.txt](src/less%20%3C%20than.txt)
+    - [greater > than.txt](src/greater%20%3E%20than.txt)
+    - [amp & sign.txt](src/amp%20%26%20sign.txt)
 - Files with a command substitution in the name: [$(touch pwned).txt](src/%24%28touch%20pwned%29.txt)
 - Files with both quote types in the name: [quote's "and" both.txt](src/quote%27s%20%22and%22%20both.txt)
 - Files with a leading dash in the name: [-leading dash.txt](src/-leading%20dash.txt)

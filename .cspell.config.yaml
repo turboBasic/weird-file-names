@@ -1,0 +1,32 @@
+version: "0.2"
+language: en,en-GB
+caseSensitive: false
+useGitignore: true
+dictionaries:
+  - bash
+  - computing-acronyms
+  - en-common-misspellings
+  - software-tools
+  - softwareTerms
+words:
+  - Andrii
+  - buildx
+  - commitizen
+  - editorconfig
+  - jactionlint
+  - lychee
+  - lycheeverse
+  - pipx
+  - zizmorcore
+  - metacharacters
+  - Melnyk
+  - mise
+  - prek
+  - zizmor
+ignoreRegExpList:
+  # URL percent-encoding in link targets, e.g. %0A in a newline file name
+  - /%[0-9A-Fa-f]{2}/
+ignorePaths:
+  - .mise/**
+  - mise.lock
+  - src/**

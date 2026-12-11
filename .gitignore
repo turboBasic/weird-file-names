@@ -2,8 +2,11 @@
 .DS_Store
 ._*
 
-# MegaLinter run log
+# Run logs
 *.log
 
 # Secrets
 .env
+
+# mise-generated lock sidecars; mise.lock is the committed record
+/.mise/locks/
