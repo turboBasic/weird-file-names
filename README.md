@@ -55,6 +55,17 @@ Download `weird-file-names_<version>_all.deb` from the [latest release][releases
 sudo apt install ./weird-file-names_<version>_all.deb
 ```
 
+### Shell installer (macOS and Linux)
+
+Run this on macOS or Linux, including Ubuntu and RHEL:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/turboBasic/weird-file-names/main/install.sh | bash
+```
+
+The installer puts the command in `$XDG_BIN_HOME` or `~/.local/bin/`, and the fixtures in
+`$XDG_DATA_HOME/weird-file-names/` or `~/.local/share/weird-file-names/`.
+
 ### Windows (WSL)
 
 Install an Ubuntu distribution in WSL from PowerShell:
@@ -63,14 +74,8 @@ Install an Ubuntu distribution in WSL from PowerShell:
 wsl --install -d Ubuntu
 ```
 
-In the Ubuntu terminal, install with the [Debian package](#ubuntu-debian) or run the user installer:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/turboBasic/weird-file-names/main/install.sh | bash
-```
-
-The installer puts the command in `$XDG_BIN_HOME` or `~/.local/bin/`, and the fixtures in
-`$XDG_DATA_HOME/weird-file-names/` or `~/.local/share/weird-file-names/`.
+In the Ubuntu terminal, use the [Debian package](#ubuntu-debian) or the
+[shell installer](#shell-installer-macos-and-linux).
 
 ### Fedora, RHEL, CentOS
 
