@@ -5,7 +5,7 @@ lockfile = true
 "aqua:lycheeverse/lychee" = "0.24.2"
 "aqua:zizmorcore/zizmor" = "1.33.1"
 "github:editorconfig-checker/editorconfig-checker" = "4.0.2"
-jactionlint = "2.7.1"
+jactionlint = "2.7.2"
 node = "26.15.0"
 "npm:cspell" = "10.7.0"
 "npm:markdownlint-cli2" = "0.24.2"
@@ -14,7 +14,7 @@ node = "26.15.0"
 prek = "0.6.1"
 # jactionlint runs shellcheck over every `run:` block when it is on PATH and skips that analysis otherwise.
 shellcheck = "0.12.0"
-uv = "0.13.14"
+uv = "0.13.16"
 
 [tasks.setup]
 description = "Install the Git hooks (pre-commit and commit-msg)"
