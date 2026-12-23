@@ -28,6 +28,12 @@
       "matchManagers": ["mise"],
       "matchDepNames": ["jactionlint"],
       "extractVersion": "^v?(?<version>.*)$"
+    },
+    {
+      "description": "Update uv separately because mise needs it installed to resolve pipx dependency locks.",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["uv"],
+      "enabled": false
     }
   ],
   "lockFileMaintenance": { "enabled": false }
