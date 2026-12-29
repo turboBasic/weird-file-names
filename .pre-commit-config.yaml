@@ -54,9 +54,9 @@ repos:
         language: system
         types: [yaml]
 
-      - id: jactionlint
-        name: jactionlint
-        entry: jactionlint
+      - id: arbitre
+        name: arbitre
+        entry: arbitre
         language: system
         files: ^\.github/workflows/.*\.ya?ml$
 
