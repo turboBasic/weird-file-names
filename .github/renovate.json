@@ -24,9 +24,9 @@
       "enabled": false
     },
     {
-      "description": "Keep the jactionlint pin unprefixed while its upstream GitHub tags carry a leading v.",
+      "description": "Keep the arbitre pin unprefixed while its upstream GitHub tags carry a leading v.",
       "matchManagers": ["mise"],
-      "matchDepNames": ["jactionlint"],
+      "matchDepNames": ["arbitre"],
       "extractVersion": "^v?(?<version>.*)$"
     },
     {
