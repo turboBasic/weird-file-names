@@ -20,6 +20,13 @@
 - Enable the Git hooks once with `mise run setup`; they then run on every commit.
 - CI runs `mise run ci` on every PR and checks each commit message against Conventional Commits.
 
+## Dependency updates
+
+- Renovate cannot run `mise lock` for the pipx tools (its runner has no `uv`). The `mise lock`
+    workflow redoes it on Renovate's PRs that change `mise.toml` and pushes the lock back with the
+    release GitHub App's token, which needs Contents write access. The `gitIgnoredAuthors` entry in
+    `.github/renovate.json` keeps Renovate updating a branch the workflow has pushed to.
+
 ## Commits and merges
 
 - Use [Conventional Commits](https://www.conventionalcommits.org).

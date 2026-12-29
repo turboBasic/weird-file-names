@@ -4,6 +4,7 @@
   "enabledManagers": ["github-actions", "mise", "pre-commit"],
   "pre-commit": { "enabled": true },
   "assignees": ["turboBasic"],
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
   "schedule": ["every weekend"],
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
@@ -28,12 +29,6 @@
       "matchManagers": ["mise"],
       "matchDepNames": ["arbitre"],
       "extractVersion": "^v?(?<version>.*)$"
-    },
-    {
-      "description": "Update uv separately because mise needs it installed to resolve pipx dependency locks.",
-      "matchManagers": ["mise"],
-      "matchDepNames": ["uv"],
-      "enabled": false
     }
   ],
   "lockFileMaintenance": { "enabled": false }
